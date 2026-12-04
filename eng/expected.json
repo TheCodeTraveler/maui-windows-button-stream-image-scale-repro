@@ -1,16 +1,19 @@
 {
   "bug": {
-    "button-stream": { "platformView": "Microsoft.UI.Xaml.Controls.Button", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": false, "isScaledUp": true },
-    "button-file":   { "platformView": "Microsoft.UI.Xaml.Controls.Button", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": false, "isScaledUp": true },
-    "image-stream":  { "platformView": "Microsoft.UI.Xaml.Controls.Image",  "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false }
+    "button-stream": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": false, "isScaledUp": true},
+    "button-file": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": false, "isScaledUp": true},
+    "button-packaged": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "maxHeightIsFinite": true, "isScaledUp": false},
+    "image-stream": {"platformView": "Microsoft.UI.Xaml.Controls.Image", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false}
   },
   "control": {
-    "image-stream": { "platformView": "Microsoft.UI.Xaml.Controls.Image", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false },
-    "image-file":   { "platformView": "Microsoft.UI.Xaml.Controls.Image", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false }
+    "button-packaged": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "maxHeightIsFinite": true, "isScaledUp": false},
+    "image-stream": {"platformView": "Microsoft.UI.Xaml.Controls.Image", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false},
+    "image-file": {"platformView": "Microsoft.UI.Xaml.Controls.Image", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false}
   },
   "fix": {
-    "button-stream": { "platformView": "Microsoft.UI.Xaml.Controls.Button", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": true, "isScaledUp": false },
-    "button-file":   { "platformView": "Microsoft.UI.Xaml.Controls.Button", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": true, "isScaledUp": false },
-    "image-stream":  { "platformView": "Microsoft.UI.Xaml.Controls.Image",  "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false }
+    "button-stream": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": true, "isScaledUp": false},
+    "button-file": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "maxHeightIsFinite": true, "isScaledUp": false},
+    "button-packaged": {"platformView": "Microsoft.Maui.Platform.MauiButton", "sourceIsDecodedBitmap": true, "maxHeightIsFinite": true, "isScaledUp": false},
+    "image-stream": {"platformView": "Microsoft.UI.Xaml.Controls.Image", "sourceIsDecodedBitmap": true, "pixelHeight": 32, "isScaledUp": false}
   }
 }

@@ -20,6 +20,9 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
   </ItemGroup>
   <ItemGroup>
+    <MauiImage Include="Resources\Images\packaged_square.png" Resize="false" />
+  </ItemGroup>
+  <ItemGroup>
     <None Remove="Platforms\Windows\app.manifest" />
   </ItemGroup>
   <PropertyGroup>

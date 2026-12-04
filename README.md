@@ -12,14 +12,17 @@ Prerequisites: PowerShell 7 (`pwsh`), .NET SDK 11.0.100 (`global.json`) and the 
 ./eng/repro.ps1 -Leg fix       # the fix, applied from user code
 ```
 
+`repro.ps1` skips the publish when `out/app-<Configuration>` already holds the exe; delete `out/` after editing the app.
+
 ## Observed vs expected
 
-A 32x32 PNG in a `VerticalStackLayout` with `WidthRequest="300"` (natural width 32 / `RasterizationScale` DIPs):
+A 32x32 PNG in a `VerticalStackLayout` with `WidthRequest="300"`. A subject counts as scaled up when it renders wider than 32 DIPs (its natural width is 32 / `RasterizationScale` DIPs, so 32 bounds it at any display scale):
 
 | Subject | Observed on `bug` | Expected |
 | --- | --- | --- |
 | `Button` with `ImageSource.FromStream` | picture about as wide as the Button, `MaxHeight` = `Infinity` | natural size |
 | `Button` with `ImageSource.FromFile` (absolute path) | same | natural size |
+| `Button` with `ImageSource.FromFile("packaged_square.png")` (app resource) | natural size, `MaxHeight` finite | natural size |
 | `Image` with `ImageSource.FromStream` | natural size | natural size |
 
 ## Versions
@@ -34,11 +37,11 @@ A 32x32 PNG in a `VerticalStackLayout` with `WidthRequest="300"` (natural width 
 
 | Leg | What changes | Expected |
 | --- | --- | --- |
-| `bug` | `Button` with a stream and a file picture | both scaled up, `MaxHeight` infinite; `Image` unaffected |
-| `control` | `Image` views with the same stream and file sources (the path fixed for `Image` in dotnet/maui#39343) | natural size |
+| `bug` | `Button` with a stream, a file and a packaged-resource picture | stream and file scaled up, `MaxHeight` infinite; packaged and `Image` unaffected |
+| `control` | `Button` with a packaged-resource picture (`ms-appx`, which WinUI decodes itself and so raises `ImageOpened`), plus `Image` views with the stream and file sources (the path fixed for `Image` in dotnet/maui#39343) | natural size, `MaxHeight` finite for the Button |
 | `fix` | user code sets the inner image's `MaxHeight` to `PixelHeight / RasterizationScale` once the bitmap is decoded | natural size, `MaxHeight` finite |
 
-The control swaps the control, not the source: MAUI offers no Button source that WinUI decodes itself in an unpackaged app (the packaged `ms-appx` path raises `ImageOpened`, so it is capped). Each job is green only when its leg matches, so the workflow is green only when the bug leg shows the bug and the control and fix legs are clean.
+The control keeps the Button and changes only the source: a relative file name loads through `ms-appx:///`, which WinUI decodes itself. This is expected from the source and unconfirmed until the first CI run. Each job is green only when its leg matches, so the workflow is green only when the bug leg shows the bug and the control and fix legs are clean.
 
 CI: (run link added after the first run)
 

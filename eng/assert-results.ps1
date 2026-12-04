@@ -46,7 +46,7 @@ if (-not (Test-Path $resultsPath)) {
     } elseif ($Leg -eq 'bug') {
         "BUG REPRODUCED on leg bug ($Configuration): the Button pictures from a stream and a file are rendered far wider than their 32 px natural size with MaxHeight left at Infinity; the Image with the same stream is not."
     } elseif ($Leg -eq 'control') {
-        "CONTROL CLEAN on leg control ($Configuration): an Image with the same stream and file sources stays at its natural size."
+        "CONTROL CLEAN on leg control ($Configuration): a Button with a packaged-resource picture, and an Image with the stream and file sources, stay at their natural size."
     } else {
         "FIX VERIFIED on leg fix ($Configuration): capping MaxHeight once the bitmap is decoded keeps the Button pictures at their natural size."
     }

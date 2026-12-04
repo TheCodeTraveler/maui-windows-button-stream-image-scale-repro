@@ -12,18 +12,19 @@ public class ProbePage : ContentPage
 	const int PictureSizeInPixels = 32;
 	const double ToleranceInDip = 0.5;
 
-	// A 32x32 PNG, so any rendering wider than its natural size in DIPs is a scale-up.
+	// 32 px is small enough that any stretch to the Button's width is obvious.
 	static readonly byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEcklEQVR4nBXOEaClAAAAsIcfwzAMwzAMwzAMwzAMwzAMwzAMwzAMw+xuwXy/32//90dASERMQkpGTkFJRU1DS0fPwMjEzMLKxs7BycXNw8vv9ydAQEhETEJKRk5BSUVNQ0tHz8DIxMzCysbOwcnFzcP79wUCAQJCImISUjJyCkoqahpaOnoGRiZmFlY2dg5OLm4e3uALhAIEhETEJKRk5BSUVNQ0tHT0DIxMzCysbOwcnFzcPLzhF4gECAiJiElIycgpKKmoaWjp6BkYmZhZWNnYOTi5uHl4oy8QCxAQEhGTkJKRU1BSUdPQ0tEzMDIxs7CysXNwcnHz8MZfIBEgICQiJiElI6egpKKmoaWjZ2BkYmZhZWPn4OTi5uFNvkAqQEBIRExCSkZOQUlFTUNLR8/AyMTMwsrGzsHJxc3Dm36BTICAkIiYhJSMnIKSipqGlo6egZGJmYWVjZ2Dk4ubhzf7ArkAASERMQkpGTkFJRU1DS0dPQMjEzMLKxs7BycXNw9v/gUKAQJCImISUjJyCkoqahpaOnoGRiZmFlY2dg5OLm4e3uILlAIEhETEJKRk5BSUVNQ0tHT0DIxMzCysbOwcnFzcPLzlF6gECAiJiElIycgpKKmoaWjp6BkYmZhZWNnYOTi5uHl4qy9QCxAQEhGTkJKRU1BSUdPQ0tEzMDIxs7CysXNwcnHz8NZfoBEgICQiJiElI6egpKKmoaWjZ2BkYmZhZWPn4OTi5uFtvkArQEBIRExCSkZOQUlFTUNLR8/AyMTMwsrGzsHJxc3D236BToCAkIiYhJSMnIKSipqGlo6egZGJmYWVjZ2Dk4ubh7f7Ar0AASERMQkpGTkFJRU1DS0dPQMjEzMLKxs7BycXNw9v/wUGAQJCImISUjJyCkoqahpaOnoGRiZmFlY2dg5OLm4e3uELjAIEhETEJKRk5BSUVNQ0tHT0DIxMzCysbOwcnFzcPLzjF5gECAiJiElIycgpKKmoaWjp6BkYmZhZWNnYOTi5uHl4py8wCxAQEhGTkJKRU1BSUdPQ0tEzMDIxs7CysXNwcnHz8M5fYBEgICQiJiElI6egpKKmoaWjZ2BkYmZhZWPn4OTi5uFdvsAqQEBIRExCSkZOQUlFTUNLR8/AyMTMwsrGzsHJxc3Du36BTYCAkIiYhJSMnIKSipqGlo6egZGJmYWVjZ2Dk4ubh3f7ArsAASERMQkpGTkFJRU1DS0dPQMjEzMLKxs7BycXNw/v/gUOAQJCImISUjJyCkoqahpaOnoGRiZmFlY2dg5OLm4e3uMLnAIEhETEJKRk5BSUVNQ0tHT0DIxMzCysbOwcnFzcPLznF7gECAiJiElIycgpKKmoaWjp6BkYmZhZWNnYOTi5uHl4ry9wCxAQEhGTkJKRU1BSUdPQ0tEzMDIxs7CysXNwcnHz8N5f4BEgICQiJiElI6egpKKmoaWjZ2BkYmZhZWPn4OTi5uF9vsArQEBIRExCSkZOQUlFTUNLR8/AyMTMwsrGzsHJxc3Dy3+7ifyX4J8Q9AAAAABJRU5ErkJggg==");
 
 	static readonly string leg = Environment.GetEnvironmentVariable("REPRO_LEG") ?? "";
-	static readonly string outputDirectory = Environment.GetEnvironmentVariable("REPRO_OUT_DIR") ?? Path.Combine(AppContext.BaseDirectory, "results");
+	// Full path: StorageFile rejects forward slashes, and the file source would silently fall back to a packaged resource.
+	static readonly string outputDirectory = Path.GetFullPath(Environment.GetEnvironmentVariable("REPRO_OUT_DIR") ?? Path.Combine(AppContext.BaseDirectory, "results"));
 	static readonly string pngPath = Path.Combine(outputDirectory, "picture.png");
 
-	// bug and fix show Buttons; control shows Image views with the same sources, the path fixed in dotnet/maui#39343.
-	// image-stream is on the bug and fix pages as well, to show the Image path was never affected.
+	// button-packaged is the control: same Button, but its source is a bitmap WinUI decodes itself, so ImageOpened caps it.
+	// The Image rows show the path fixed in dotnet/maui#39343.
 	static readonly string[] subjectNames = leg == "control"
-		? ["image-stream", "image-file"]
-		: ["button-stream", "button-file", "image-stream"];
+		? ["button-packaged", "image-stream", "image-file"]
+		: ["button-stream", "button-file", "button-packaged", "image-stream"];
 
 	readonly Dictionary<string, View> views = [];
 
@@ -68,6 +69,7 @@ public class ProbePage : ContentPage
 	{
 		"button-stream" => new Button { Text = "Stream", ImageSource = StreamSource() },
 		"button-file" => new Button { Text = "File", ImageSource = ImageSource.FromFile(pngPath) },
+		"button-packaged" => new Button { Text = "Packaged", ImageSource = ImageSource.FromFile("packaged_square.png") },
 		"image-stream" => new Image { Source = StreamSource(), Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center },
 		"image-file" => new Image { Source = ImageSource.FromFile(pngPath), Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center },
 		_ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
@@ -110,13 +112,13 @@ public class ProbePage : ContentPage
 			image.ActualHeight,
 			double.IsFinite(image.MaxHeight),
 			image.MaxHeight.ToString(System.Globalization.CultureInfo.InvariantCulture),
-			image.ActualWidth > naturalDip + ToleranceInDip);
+			image.ActualWidth > PictureSizeInPixels + ToleranceInDip);
 	}
 
 	// The Button's inner Image is not exposed by MAUI, so it is found in the WinUI visual tree.
 	static async Task<WImage?> WaitForDecodedImageAsync(View view)
 	{
-		var deadline = DateTime.UtcNow.AddSeconds(30);
+		var deadline = DateTime.UtcNow.AddSeconds(20);
 		while (DateTime.UtcNow < deadline)
 		{
 			var image = FindImage(view.Handler?.PlatformView as DependencyObject);
